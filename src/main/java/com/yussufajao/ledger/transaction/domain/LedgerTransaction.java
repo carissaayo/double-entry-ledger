@@ -89,6 +89,20 @@ public final class LedgerTransaction {
 				now, now);
 	}
 
+	public static LedgerTransaction restore(
+			UUID id,
+			String reference,
+			TransactionType type,
+			TransactionStatus status,
+			Currency currency,
+			String description,
+			List<Posting> postings,
+			Instant createdAt,
+			Instant postedAt) {
+		return new LedgerTransaction(
+				id, reference, type, status, currency, description, postings, createdAt, postedAt);
+	}
+
 	public UUID id() {
 		return id;
 	}

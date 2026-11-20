@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.yussufajao.ledger.account.domain.Currency;
@@ -12,6 +13,7 @@ import com.yussufajao.ledger.transaction.domain.LedgerTransaction;
 import com.yussufajao.ledger.transaction.domain.LedgerTransactionRepository;
 import com.yussufajao.ledger.transaction.domain.Posting;
 
+@Component
 public class LedgerTransactionRepositoryAdapter implements LedgerTransactionRepository {
 
 	private final LedgerTransactionJpaRepository transactions;

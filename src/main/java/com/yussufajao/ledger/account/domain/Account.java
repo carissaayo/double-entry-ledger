@@ -3,8 +3,6 @@ package com.yussufajao.ledger.account.domain;
 import java.time.Instant;
 import java.util.UUID;
 
-import javax.naming.InsufficientResourcesException;
-
 import com.yussufajao.ledger.transaction.domain.InsufficientFundsException;
 import com.yussufajao.ledger.transaction.domain.InvalidTransferException;
 

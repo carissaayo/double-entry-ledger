@@ -3,6 +3,11 @@ package com.yussufajao.ledger.account.domain;
 import java.time.Instant;
 import java.util.UUID;
 
+import javax.naming.InsufficientResourcesException;
+
+import com.yussufajao.ledger.transaction.domain.InsufficientFundsException;
+import com.yussufajao.ledger.transaction.domain.InvalidTransferException;
+
 public class Account {
 
 	private final UUID id;
@@ -75,6 +80,36 @@ public class Account {
 				version,
 				createdAt,
 				updatedAt);
+	}
+
+	public Account apply(long signedAmountMinor) {
+		if (status != AccountStatus.ACTIVE) {
+			throw new InvalidTransferException("account " + id + " is not ACTIVE");
+		}
+
+		long next;
+
+		try {
+			next = Math.addExact(cachedBalanceMinor, signedAmountMinor);
+		} catch (ArithmeticException ex) {
+			throw new InvalidTransferException("balance overflow");
+		}
+
+		if (next < 0L) {
+			throw new InsufficientFundsException(id, cachedBalanceMinor, signedAmountMinor);
+		}
+
+		return restore(
+				id,
+				externalReference,
+				name,
+				accountType,
+				currency,
+				status,
+				next,
+				version + 1L,
+				createdAt,
+				Instant.now());
 	}
 
 	private static String requireText(String value, String field, int maxLength) {

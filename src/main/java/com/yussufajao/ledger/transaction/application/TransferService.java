@@ -12,6 +12,7 @@ import com.yussufajao.ledger.account.domain.Currency;
 import com.yussufajao.ledger.transaction.domain.InvalidTransferException;
 import com.yussufajao.ledger.transaction.domain.LedgerTransaction;
 import com.yussufajao.ledger.transaction.domain.LedgerTransactionRepository;
+import com.yussufajao.ledger.transaction.domain.TransactionNotFoundException;
 
 @Service
 public class TransferService {
@@ -56,4 +57,9 @@ public class TransferService {
 		return saved;
 	}
 
+	@Transactional(readOnly = true)
+	public LedgerTransaction get(UUID id) {
+		return transactions.findById(id)
+				.orElseThrow(() -> new TransactionNotFoundException(id));
+	}
 }

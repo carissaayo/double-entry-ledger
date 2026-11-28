@@ -22,8 +22,12 @@ public class AccountRepositoryAdapter implements AccountRepository {
 	@Override
 	@Transactional
 	public Account save(Account account) {
-		AccountEntity saved = accounts.save(AccountEntity.from(account));
-		return toDomain(saved);
+		AccountEntity row = AccountEntity.from(account);
+		if (accounts.existsById(account.id())) {
+			row.markNotNew();
+			;
+		}
+		return toDomain(accounts.save(row));
 	}
 
 	@Override

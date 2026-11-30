@@ -103,6 +103,22 @@ public final class LedgerTransaction {
 				id, reference, type, status, currency, description, postings, createdAt, postedAt);
 	}
 
+	public static LedgerTransaction deposit(
+			UUID sourceAccountId,
+			UUID destinationAccountId,
+			long amountMinor,
+			Currency currency,
+			String reference,
+			String description) {
+
+		Instant now = Instant.now();
+		return new LedgerTransaction(destinationAccountId, reference, TransactionType.ADJUSTMENT,
+				TransactionStatus.POSTED, currency, description, List.of(
+						Posting.debit(sourceAccountId, amountMinor, currency),
+						Posting.credit(destinationAccountId, amountMinor, currency)),
+				now, now);
+	}
+
 	public UUID id() {
 		return id;
 	}

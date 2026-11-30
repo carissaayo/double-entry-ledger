@@ -55,4 +55,11 @@ public class AccountRepositoryAdapter implements AccountRepository {
 				row.getCreatedAt(),
 				row.getUpdatedAt());
 	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Optional<Account> findByExternalReferenceAndCurrency(String externalReference, String currency) {
+		return accounts.findByExternalReferenceAndCurrency(externalReference, currency)
+				.map(AccountRepositoryAdapter::toDomain);
+	}
 }

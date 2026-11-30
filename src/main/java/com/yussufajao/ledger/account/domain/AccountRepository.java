@@ -10,4 +10,6 @@ public interface AccountRepository {
 	Optional<Account> findById(UUID id);
 
 	boolean existsByExternalReferenceAndCurrency(String externalReference, Currency currency);
+
+	Optional<Account> findByExternalReferenceAndCurrency(String externalReference, String currency);
 }

@@ -148,4 +148,46 @@ class TransferApiIT {
 				}
 				""".formatted(sourceId, destId, amountMinor, reference, description);
 	}
+
+	@Test
+	void retryingSameReferenceIsIdempotent() throws Exception {
+		UUID sourceId = openFundedAccount("src-idem", 10_000L);
+		UUID destId = openFundedAccount("dst-idem", 0L);
+		String body = transferJson(sourceId, destId, 2_500L, "ref-idem-1", "Idempotent test");
+
+		MvcResult first = mockMvc.perform(post("/api/v1/transfers")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(body))
+				.andExpect(status().isCreated())
+				.andReturn();
+
+		MvcResult second = mockMvc.perform(post("/api/v1/transfers")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(body))
+				.andExpect(status().isCreated())
+				.andReturn();
+
+		String firstId = JsonPath.read(first.getResponse().getContentAsString(), "$.id");
+		String secondId = JsonPath.read(second.getResponse().getContentAsString(), "$.id");
+		assertThat(secondId).isEqualTo(firstId);
+		assertThat(balanceOf(sourceId)).isEqualTo(7_500L);
+		assertThat(balanceOf(destId)).isEqualTo(2_500L);
+	}
+
+	@Test
+	void reusingReferenceWithDifferentAmountConflicts() throws Exception {
+		UUID sourceId = openFundedAccount("src-conflict", 10_000L);
+		UUID destId = openFundedAccount("dst-conflict", 0L);
+
+		mockMvc.perform(post("/api/v1/transfers")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(transferJson(sourceId, destId, 2_500L, "ref-conflict-1", "First")))
+				.andExpect(status().isCreated());
+
+		mockMvc.perform(post("/api/v1/transfers")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(transferJson(sourceId, destId, 3_000L, "ref-conflict-1", "Different amount")))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.title").value("Duplicate transfer reference"));
+	}
 }

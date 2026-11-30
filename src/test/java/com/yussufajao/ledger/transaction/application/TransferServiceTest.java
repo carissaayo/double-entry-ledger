@@ -127,5 +127,12 @@ class TransferServiceTest {
 		public Optional<LedgerTransaction> findById(UUID id) {
 			return Optional.ofNullable(byId.get(id));
 		}
+
+		@Override
+		public Optional<LedgerTransaction> findByReference(String reference) {
+			return byId.values().stream()
+					.filter(transaction -> transaction.reference().equals(reference))
+					.findFirst();
+		}
 	}
 }

@@ -45,4 +45,17 @@ public class TransferController {
 	public TransferResponse get(@PathVariable UUID transactionId) {
 		return TransferResponse.from(transfers.get(transactionId));
 	}
+
+	@PostMapping("/deposits/{accountId}")
+	@ResponseStatus(HttpStatus.CREATED)
+	public TransferResponse deposit(
+			@PathVariable UUID accountId,
+			@Valid @RequestBody DepositRequest request) {
+
+		LedgerTransaction tx = transfers.deposit(
+				accountId, request.amountMinor(), Currency.of(request.currency()), request.reference(),
+				request.description());
+
+		return TransferResponse.from(tx);
+	}
 }

@@ -57,4 +57,11 @@ public class LedgerTransactionRepositoryAdapter implements LedgerTransactionRepo
 				row.getCreatedAt(),
 				row.getPostedAt());
 	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Optional<LedgerTransaction> findByReference(String reference) {
+		return transactions.findByReference(reference)
+				.map(LedgerTransactionRepositoryAdapter::toDomain);
+	}
 }

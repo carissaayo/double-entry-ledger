@@ -5,6 +5,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.yussufajao.ledger.transaction.domain.DuplicateTransferReferenceException;
 import com.yussufajao.ledger.transaction.domain.InsufficientFundsException;
 import com.yussufajao.ledger.transaction.domain.InvalidTransferException;
 import com.yussufajao.ledger.transaction.domain.TransactionNotFoundException;
@@ -31,5 +32,10 @@ public class TransferExceptionHandler {
 		ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
 		problem.setTitle(title);
 		return problem;
+	}
+
+	@ExceptionHandler(DuplicateTransferReferenceException.class)
+	ProblemDetail duplicateReference(DuplicateTransferReferenceException ex) {
+		return problem(HttpStatus.CONFLICT, "Duplicate transfer reference", ex.getMessage());
 	}
 }

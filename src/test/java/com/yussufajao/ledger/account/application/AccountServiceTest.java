@@ -82,5 +82,13 @@ class AccountServiceTest {
 			return byId.values().stream().anyMatch(existing -> existing.externalReference().equals(externalReference)
 					&& existing.currency().code().equals(currency.code()));
 		}
+
+		@Override
+		public Optional<Account> findByExternalReferenceAndCurrency(String externalReference, String currency) {
+			return byId.values().stream()
+					.filter(a -> a.externalReference().equals(externalReference)
+							&& a.currency().code().equals(currency))
+					.findFirst();
+		}
 	}
 }

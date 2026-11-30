@@ -105,17 +105,19 @@ public final class LedgerTransaction {
 
 	public static LedgerTransaction deposit(
 			UUID sourceAccountId,
-			UUID destinationAccountId,
+			UUID fundingAccountId,
 			long amountMinor,
 			Currency currency,
 			String reference,
 			String description) {
 
 		Instant now = Instant.now();
-		return new LedgerTransaction(destinationAccountId, reference, TransactionType.ADJUSTMENT,
+		return new LedgerTransaction(
+				fundingAccountId, reference, TransactionType.ADJUSTMENT,
 				TransactionStatus.POSTED, currency, description, List.of(
 						Posting.debit(sourceAccountId, amountMinor, currency),
-						Posting.credit(destinationAccountId, amountMinor, currency)),
+						Posting.credit(
+								fundingAccountId, amountMinor, currency)),
 				now, now);
 	}
 

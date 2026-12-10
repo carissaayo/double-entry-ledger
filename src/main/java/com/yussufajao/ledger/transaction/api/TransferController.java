@@ -35,8 +35,8 @@ public class TransferController {
 				request.destinationId(),
 				request.amountMinor(),
 				Currency.of(request.currency()),
-				request.description(),
-				request.reference());
+				request.reference(),
+				request.description());
 
 		return TransferResponse.from(tx);
 	}

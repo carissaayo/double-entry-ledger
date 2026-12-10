@@ -32,7 +32,7 @@ public class TransferController {
 	public TransferResponse post(@Valid @RequestBody CreateTransferRequest request) {
 		LedgerTransaction tx = transfers.post(
 				request.sourceAccountId(),
-				request.destinationId(),
+				request.destinationAccountId(),
 				request.amountMinor(),
 				Currency.of(request.currency()),
 				request.reference(),

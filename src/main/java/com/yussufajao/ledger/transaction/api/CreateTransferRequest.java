@@ -12,7 +12,7 @@ import jakarta.validation.constraints.Size;
 @JsonIgnoreProperties(ignoreUnknown = false)
 public record CreateTransferRequest(
 		@NotNull UUID sourceAccountId,
-		@NotNull UUID destinationId,
+		@NotNull UUID destinationAccountId,
 		@Positive long amountMinor,
 		@NotBlank String currency,
 		@NotBlank @Size(max = 128) String reference,

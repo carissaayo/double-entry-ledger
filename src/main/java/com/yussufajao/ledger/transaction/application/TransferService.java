@@ -87,22 +87,21 @@ public class TransferService {
 			throw new InvalidTransferException("account must use the deposit currency");
 		}
 
-		// Using a deterministic system funding account per currency
-		String fundingRef = "system-funding-" + currency.code();
-		Account funding = accounts.findByExternalReferenceAndCurrency(fundingRef, currency.code())
-				.orElseGet(() -> accounts.save(Account.open(fundingRef, "System Funding (" + currency.code() + ")",
-						AccountType.MERCHANT_WALLET, currency)));
+		Account funding = fundingAccount(currency);
 
-		LedgerTransaction tx = LedgerTransaction.deposit(funding.id(), destination.id(), amountMinor, currency,
-				reference, description);
+		return post(funding.id(), destination.id(), amountMinor, currency, reference, description);
 
-		Account credited = destination.apply(amountMinor);
+	}
 
-		LedgerTransaction saved = transactions.save(tx);
+	private Account fundingAccount(Currency currency) {
+		String reference = "system-funding-" + currency.code();
 
-		accounts.save(credited);
-
-		return saved;
+		return accounts.findByExternalReferenceAndCurrency(reference, currency.code())
+				.orElseGet(() -> accounts.save(Account.open(
+						reference,
+						"System Funding " + currency.code(),
+						AccountType.SYSTEM_FUNDING,
+						currency)));
 	}
 
 	private static boolean matchesTransfer(

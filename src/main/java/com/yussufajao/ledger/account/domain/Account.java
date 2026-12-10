@@ -81,6 +81,7 @@ public class Account {
 	}
 
 	public Account apply(long signedAmountMinor) {
+
 		if (status != AccountStatus.ACTIVE) {
 			throw new InvalidTransferException("account " + id + " is not ACTIVE");
 		}
@@ -93,7 +94,7 @@ public class Account {
 			throw new InvalidTransferException("balance overflow");
 		}
 
-		if (next < 0L) {
+		if (accountType != AccountType.SYSTEM_FUNDING && next < 0L) {
 			throw new InsufficientFundsException(id, cachedBalanceMinor, signedAmountMinor);
 		}
 

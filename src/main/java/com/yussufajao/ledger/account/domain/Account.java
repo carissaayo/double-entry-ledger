@@ -37,7 +37,7 @@ public class Account {
 		this.accountType = requirePresent(accountType, "accountType");
 		this.currency = requirePresent(currency, "currency");
 		this.status = requirePresent(status, "status");
-		if (cachedBalanceMinor < 0) {
+		if (accountType != AccountType.SYSTEM_FUNDING && cachedBalanceMinor < 0) {
 			throw new InvalidAccountException("cachedBalanceMinor must be zero or greater");
 		}
 		if (version < 0) {

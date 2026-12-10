@@ -2,14 +2,16 @@ package com.yussufajao.ledger.account.domain;
 
 public enum AccountType {
 	CUSTOMER_WALLET,
-	MERCHANT_WALLET;
+	MERCHANT_WALLET,
+	SYSTEM_FUNDING;
 
 	public static AccountType parse(String raw) {
-		try {
+		if ("CUSTOMER_WALLET".equals(raw) || "MERCHANT_WALLET".equals(raw)) {
 			return AccountType.valueOf(raw);
-		} catch (IllegalArgumentException | NullPointerException ex) {
-			throw new InvalidAccountException(
-					"accountType must be CUSTOMER_WALLET or MERCHANT_WALLET");
 		}
+
+		throw new InvalidAccountException(
+				"accountType must be CUSTOMER_WALLET or MERCHANT_WALLET");
+
 	}
 }

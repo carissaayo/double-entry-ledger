@@ -20,7 +20,7 @@ public class TransferExceptionHandler {
 
 	@ExceptionHandler(InsufficientFundsException.class)
 	ProblemDetail insufficientFunds(InsufficientFundsException ex) {
-		return problem(HttpStatus.UNPROCESSABLE_CONTENT, "Insufficient fund", ex.getMessage());
+		return problem(HttpStatus.UNPROCESSABLE_CONTENT, "Insufficient funds", ex.getMessage());
 	}
 
 	@ExceptionHandler(TransactionNotFoundException.class)

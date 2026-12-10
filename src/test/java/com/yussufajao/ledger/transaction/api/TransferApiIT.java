@@ -102,6 +102,34 @@ class TransferApiIT {
 		assertThat(balanceOf(destId)).isZero();
 	}
 
+	@Test
+	void depositCreditsWalletAndDebitsFundingAccount() throws Exception {
+		UUID walletId = openFundedAccount("wallet-deposit", 0L);
+
+		mockMvc.perform(post("/api/v1/transfers/deposits/{accountId}", walletId)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{
+						  "amountMinor": 10000,
+						  "currency": "NGN",
+						  "reference": "dep-1",
+						  "description": "Fund wallet"
+						}
+						"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.postings[0].amountMinor").value(-10_000L))
+				.andExpect(jsonPath("$.postings[1].amountMinor").value(10_000L));
+
+		assertThat(balanceOf(walletId)).isEqualTo(10_000L);
+
+		Long fundingBalance = jdbc.queryForObject(
+				"select cached_balance_minor from accounts where external_reference = ? and currency = ?",
+				Long.class,
+				"system-funding-NGN",
+				"NGN");
+		assertThat(fundingBalance).isEqualTo(-10_000L);
+	}
+
 	private UUID openFundedAccount(String externalRef, long initialBalanceMinor) throws Exception {
 		MvcResult res = mockMvc.perform(post("/api/v1/accounts")
 				.contentType(MediaType.APPLICATION_JSON)
